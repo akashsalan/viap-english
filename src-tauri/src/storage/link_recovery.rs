@@ -710,8 +710,8 @@ mod tests {
         let recorded = HashSet::new();
         let app_locations = HashSet::new();
 
-        // 目标仍在 %TEMP%（属于 LOCALAPPDATA）内 → 按系统兼容联接排除
-        let inside_profile = build_candidate(&link, &recorded, &app_locations, &profile_roots(), true);
+        // The runner's TEMP directory can be outside its Windows profile.
+        let inside_profile = build_candidate(&link, &recorded, &app_locations, std::slice::from_ref(&root), true);
         assert!(inside_profile.is_none(), "目标位于用户配置目录内时应被排除");
 
         // 假设目标已搬离配置目录 → 应作为高置信候选，且名称一致
