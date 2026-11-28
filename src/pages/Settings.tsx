@@ -155,7 +155,7 @@ function FeedbackModal({ isOpen, onClose, email, copiedLabel, onCopy }: {
   copiedLabel: string | null;
   onCopy: (text: string, label: string) => void;
 }) {
-  const ISSUES_URL = 'https://github.com/Chunyu33/viap/issues';
+  const ISSUES_URL = 'https://github.com/akashsalan/viap-english/issues';
   const QQ_GROUP = '834582563';
 
   // 弹窗内复制的样式：左侧标签 + 右侧值 + 复制/打开按钮
@@ -1024,7 +1024,7 @@ export default function Settings({ visible: _visible }: { visible: boolean }) {
               </div>
             </a>
             {/* 更新日志 */}
-            <a href="https://github.com/Chunyu33/viap/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"
+            <a href="https://github.com/akashsalan/viap-english/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"
               className="setting-item no-underline"
               style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-color)', cursor: 'pointer' }}>
               <div className="flex items-center gap-3">

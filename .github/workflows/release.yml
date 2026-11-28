@@ -54,7 +54,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      # 发行说明直接从 CHANGELOG-zh.md 取当前版本段落，避免发版时再手工抄一份更新内容。
+      # 发行说明直接从 CHANGELOG.md 取当前版本段落，避免发版时再手工抄一份更新内容。
       # 版本号以 package.json 为准（构建用的就是它），找不到对应段落时退回到最新一段并告警。
       - name: Extract release notes
         id: release_notes
@@ -66,38 +66,38 @@ jobs:
           $OutputEncoding = [System.Text.UTF8Encoding]::new()
 
           $version = (Get-Content 'package.json' -Raw -Encoding UTF8 | ConvertFrom-Json).version
-          $lines = @(Get-Content 'CHANGELOG-zh.md' -Encoding UTF8)
+          $lines = @(Get-Content 'CHANGELOG.md' -Encoding UTF8)
 
           $start = -1
           for ($i = 0; $i -lt $lines.Count; $i++) {
             if ($lines[$i] -match "^##\s+v?$([regex]::Escape($version))\s*$") { $start = $i; break }
           }
           if ($start -lt 0) {
-            Write-Warning "CHANGELOG-zh.md 中没有 v$version 段落，改用最新一段作为发行说明"
+            Write-Warning "CHANGELOG.md 中没有 v$version 段落，改用最新一段作为发行说明"
             for ($i = 0; $i -lt $lines.Count; $i++) {
               if ($lines[$i] -match '^##\s') { $start = $i; break }
             }
           }
-          if ($start -lt 0) { throw 'CHANGELOG-zh.md 中没有找到任何版本段落' }
+          if ($start -lt 0) { throw 'CHANGELOG.md 中没有找到任何版本段落' }
 
           # 段落范围：版本标题之后，直到下一个版本标题之前
           $end = $lines.Count
           for ($i = $start + 1; $i -lt $lines.Count; $i++) {
             if ($lines[$i] -match '^##\s') { $end = $i; break }
           }
-          if ($end -le $start + 1) { throw "CHANGELOG-zh.md 中 v$version 段落没有内容" }
+          if ($end -le $start + 1) { throw "CHANGELOG.md 中 v$version 段落没有内容" }
 
           $notes = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
-          if ([string]::IsNullOrWhiteSpace($notes)) { throw "CHANGELOG-zh.md 中 v$version 段落为空" }
+          if ([string]::IsNullOrWhiteSpace($notes)) { throw "CHANGELOG.md 中 v$version 段落为空" }
 
-          $notes += "`n`n---`n完整更新日志见 [CHANGELOG-zh.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG-zh.md)"
+          $notes += "`n`n---`nFull changelog: [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)"
 
           # 多行输出必须用随机分隔符，否则内容里的换行会截断输出值
           $delimiter = "EOF_$([guid]::NewGuid().ToString('N'))"
           $payload = "body<<$delimiter`n$notes`n$delimiter`n"
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, $payload, (New-Object System.Text.UTF8Encoding($false)))
 
-          Write-Output "发行说明取自 CHANGELOG-zh.md 的段落：$($lines[$start])"
+          Write-Output "发行说明取自 CHANGELOG.md 的段落：$($lines[$start])"
 
       - name: Build and release
         uses: tauri-apps/tauri-action@v0.5
@@ -209,13 +209,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
           Copy-Item 'src-tauri/target/x86_64-pc-windows-msvc/release/viap.exe' (Join-Path $portableDir 'viap.exe')
           @'
-          Viap 便携版
+          Viap portable edition
 
-          - 直接运行 viap.exe，无需安装。
-          - 用户数据默认保存在本目录 data 文件夹。
-          - 便携版不会自动检测或安装更新，请从 GitHub Releases 手动下载最新便携版。
-          - Windows 10/11 通常已内置 WebView2；如果系统缺少 WebView2，请先安装微软官方运行环境。
-          '@ | Set-Content -Encoding UTF8 (Join-Path $portableDir '便携版说明.txt')
+          - Run viap.exe directly. No installation is required.
+          - Your data is stored in the data folder next to the executable by default.
+          - When an update is available, download the latest portable build from this fork on GitHub Releases.
+          - If WebView2 is missing on Windows 10 or 11, install the Microsoft WebView2 Runtime first.
+          '@ | Set-Content -Encoding UTF8 (Join-Path $portableDir 'README.txt')
           Compress-Archive -Path (Join-Path $portableDir '*') -DestinationPath "viap_${env:RELEASE_TAG}_x64-portable.zip" -Force
           # 便携版不经安装器，解压后直接运行 viap.exe，所以打包进 zip 的那个 exe 就是运行中的 exe。
           # zip 自身的签名对应的字节与之不同，无法用于校验，必须单独签名这份 exe。

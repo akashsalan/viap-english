@@ -17,7 +17,7 @@ use serde::Serialize;
 /// 超限会返回 403，届时按"无法确认"静默处理。
 /// 注意必须与 integrity 模块指向同一个仓库，否则版本比对会失去意义。
 const LATEST_RELEASE_API_URL: &str =
-    "https://api.github.com/repos/Chunyu33/viap/releases/latest";
+    "https://api.github.com/repos/akashsalan/viap-english/releases/latest";
 
 /// 便携版更新检查结果，字段名以 snake_case 暴露给前端
 #[derive(Debug, Serialize)]

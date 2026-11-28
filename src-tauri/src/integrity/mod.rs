@@ -15,9 +15,7 @@ use minisign_verify::{Error as MinisignError, PublicKey, Signature};
 use reqwest::StatusCode;
 use serde::Serialize;
 
-// 该公钥与 tauri.conf.json 的 updater.pubkey 必须保持一致，避免完整性校验使用另一把密钥。
-const UPDATER_PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYxOURGMjI0MTFGMTE5NEEKUldSS0dmRVJKUEtkWVlEUjV1d3dvdVg4S2p6VUFLN1Q4enhraVVkZ01tcDU5MXpVRGEyNjN5R0UK";
-const GITHUB_RELEASE_BASE_URL: &str = "https://github.com/Chunyu33/viap/releases/download";
+const GITHUB_RELEASE_BASE_URL: &str = "https://github.com/akashsalan/viap-english/releases/download";
 
 /// 当前发行形态可能对应的原始 exe 资产后缀。
 ///
@@ -102,9 +100,14 @@ fn result(
     }
 }
 
-fn load_public_key() -> Result<PublicKey, String> {
+fn load_public_key(app: &tauri::AppHandle) -> Result<PublicKey, String> {
+    let encoded = app.config().plugins.0.get("updater")
+        .and_then(|settings| settings.get("pubkey"))
+        .and_then(|key| key.as_str())
+        .filter(|key| !key.is_empty())
+        .ok_or(crate::i18n::text("当前构建尚未配置发行签名公钥。", "This build has no release verification key configured."))?;
     let key_bytes = STANDARD
-        .decode(UPDATER_PUBLIC_KEY)
+        .decode(encoded)
         .map_err(|error| crate::localized_format!("公钥 Base64 解码失败: {error}",
             "Could not decode Base64 public key: {error}"))?;
     let key_text =
@@ -232,7 +235,7 @@ fn verify_local_file(
 
 /// 从当前版本 GitHub Release 下载签名并校验运行中的 exe。
 pub async fn verify_file_integrity(app_handle: tauri::AppHandle) -> IntegrityCheckResult {
-    let public_key = match load_public_key() {
+    let public_key = match load_public_key(&app_handle) {
         Ok(key) => key,
         Err(error) => return result(IntegrityStatus::ConfigurationError, error, None),
     };

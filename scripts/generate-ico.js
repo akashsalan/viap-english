@@ -13,7 +13,7 @@ const __dirname = path.dirname(__filename);
 const iconsDir = path.join(__dirname, '../src-tauri/icons');
 
 async function generateIco() {
-  console.log('生成 Windows ICO 文件...');
+  console.log('Generating Windows ICO file...');
   
   // 使用多个尺寸的PNG生成ICO
   const pngFiles = [
@@ -26,7 +26,7 @@ async function generateIco() {
   const icoBuffer = await pngToIco(pngFiles);
   fs.writeFileSync(path.join(iconsDir, 'icon.ico'), icoBuffer);
   
-  console.log('✓ 生成 icon.ico');
+  console.log('✓ Generated icon.ico');
 }
 
 generateIco().catch(console.error);

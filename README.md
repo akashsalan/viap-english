@@ -45,7 +45,7 @@ Choose **English** or **简体中文** when you run the Windows installer. Viap 
 
 - **Standard installer**: installed application with update support.
 - **WebView2 offline installer**: includes the WebView2 runtime for systems that cannot download it during installation.
-- **Portable ZIP**: extract and run without installation. User data is stored beside the application in `data`; portable builds cannot update themselves, but they do check for new versions and will point you to a manual download from [GitHub Releases](https://github.com/Chunyu33/viap/releases) or [Quark Drive](https://pan.quark.cn/s/4761ee4ba698).
+- **Portable ZIP**: extract and run without installation. User data is stored beside the application in `data`; portable builds cannot update themselves, but they do check for new versions and will point you to a manual download from [the English fork’s releases](https://github.com/akashsalan/viap-english/releases).
 
 On first launch, the portable build can copy missing data from an existing Viap installation. Existing installation data is not deleted.
 
@@ -57,6 +57,8 @@ On first launch, the portable build can copy missing data from an existing Viap 
 - Themes, the liquid-glass appearance, font size, default migration paths, recycle-bin preference, and scan settings are persisted with the user data.
 
 ## Integrity Verification
+
+Signed releases of the English fork require its own public key in the updater configuration in src-tauri/tauri.conf.json and the matching release secrets (TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD). A local development build has no configured verification key.
 
 Open Settings and choose **Verify file integrity**. Viap downloads the signature for the current release from GitHub and verifies the running executable with the official public key.
 

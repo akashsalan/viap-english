@@ -11,7 +11,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { ArrowDownToLine, ArrowRight, HardDriveDownload, Loader2, X } from 'lucide-react';
 import Modal from './Modal';
-import { PORTABLE_CLOUD_UPDATE_URL, PORTABLE_UPDATE_URL, useUpdater } from '../hooks/useUpdater';
+import { PORTABLE_UPDATE_URL, useUpdater } from '../hooks/useUpdater';
 
 /** 弹窗当前展示的形态 */
 type UpdateView = 'portable' | 'available' | 'downloading' | 'installing';
@@ -195,12 +195,6 @@ export default function UpdateNotification() {
       {isPortableView ? (
         <>
           <button onClick={closePortable} className="btn h-7 text-[11px]">{uiText("稍后")}</button>
-          <button
-            onClick={() => { openUrl(PORTABLE_CLOUD_UPDATE_URL).catch(() => undefined); }}
-            className="btn h-7 text-[11px]"
-          >
-            {uiText("网盘下载")}
-          </button>
           <button
             onClick={() => { openUrl(PORTABLE_UPDATE_URL).catch(() => undefined); }}
             className="btn btn-primary h-7 text-[11px]"

@@ -40,7 +40,7 @@ const sizes = [
 ];
 
 async function generateIcons() {
-  console.log('开始生成图标...\n');
+  console.log('Generating icons...\n');
 
   // 读取 SVG 文件
   const svgBuffer = fs.readFileSync(svgPath);
@@ -53,13 +53,13 @@ async function generateIcons() {
       .png()
       .toFile(outputPath);
     
-    console.log(`✓ 生成 ${name} (${size}x${size})`);
+    console.log(`✓ Generated ${name} (${size}x${size})`);
   }
 
-  console.log('\n所有图标生成完成！');
-  console.log('\n注意: icon.ico 和 icon.icns 需要使用专门的工具生成:');
-  console.log('- Windows ICO: 可以使用 https://icoconvert.com/');
-  console.log('- macOS ICNS: 可以使用 iconutil 或在线工具');
+  console.log('\nFinished generating icons.');
+  console.log('\nGenerate icon.ico and icon.icns with dedicated tools:');
+  console.log('- Windows ICO: https://icoconvert.com/');
+  console.log('- macOS ICNS: use iconutil or an online tool');
 }
 
 generateIcons().catch(console.error);
